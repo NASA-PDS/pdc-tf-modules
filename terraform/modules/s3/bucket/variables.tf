@@ -150,7 +150,10 @@ variable "expiration_rules" {
     expiration wins), so list every prefix that should expire.
 
     Each entry:
-      id                          unique rule id
+      id                          unique rule id (must not collide with module
+                                  lifecycle ids: abort-incomplete-multipart-upload,
+                                  expire-old-noncurrent-versions,
+                                  expire-current-objects, or transition-to-*)
       prefix                      key prefix the rule applies to (not empty)
       expiration_days             expire current objects after this many days (>= 1)
       noncurrent_expiration_days  optional. Expire noncurrent versions after this
@@ -170,6 +173,21 @@ variable "expiration_rules" {
   validation {
     condition     = length(distinct([for r in var.expiration_rules : r.id])) == length(var.expiration_rules)
     error_message = "expiration_rules ids must be unique."
+  }
+
+  validation {
+    condition = length(setintersection(
+      [for r in var.expiration_rules : r.id],
+      [
+        "abort-incomplete-multipart-upload",
+        "expire-old-noncurrent-versions",
+        "expire-current-objects",
+      ]
+    )) == 0 && alltrue([
+      for r in var.expiration_rules :
+      !startswith(r.id, "transition-to-")
+    ])
+    error_message = "expiration_rules ids must not use reserved lifecycle rule ids (abort-incomplete-multipart-upload, expire-old-noncurrent-versions, expire-current-objects, or transition-to-*)."
   }
 
   validation {
