@@ -20,7 +20,7 @@ PDS tenant accounts call it from `pdc-tenant-infra` `terraform/deployments/bucke
 | `logging_target_bucket` | `""` | Empty means no server access logging. |
 | `logging_target_prefix` | `s3/access_logs/` | Prefix for log object keys in the target bucket. |
 | `logging_partition_date_source` | `"EventTime"` | Partitions log keys by the date of the request. Use the default. `DeliveryTime` is accepted if needed; `""` opts out and keeps the simple key format. |
-| `inventory_destination_bucket` | `""` | Empty means no S3 Inventory. |
+| `inventory_destination_bucket` | `""` | Empty means no S3 Inventory. This should most likely go to your logs bucket. |
 | `inventory_destination_prefix` | `s3/inventory/` | Prefix for inventory object keys in the destination bucket. |
 | `inventory_destination_account_id` | `""` | Account that owns the destination bucket. Omit when empty. |
 | `inventory_name` | `entire-bucket` | Inventory configuration name on the source bucket. |
